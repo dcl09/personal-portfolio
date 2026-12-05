@@ -1,0 +1,4 @@
+interface:
+  display_name: "Add Portfolio Project"
+  short_description: "Add a project to the portfolio"
+  default_prompt: "Use $add-portfolio-project to add a project with a short product description."
