@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { type MouseEvent, useEffect, useState } from 'react'
+import { withBasePath } from '@/lib/base-path'
 import type { Theme } from '@/lib/portfolio'
 import Icon from './PortfolioIcon'
 
@@ -67,7 +68,7 @@ function useNavigationPosition() {
 
 function scrollToCurrentDestination(event: MouseEvent<HTMLAnchorElement>, id: Destination) {
   if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey ||
-    window.location.pathname + window.location.hash !== destinations[id].href) return
+    window.location.pathname + window.location.hash !== withBasePath(destinations[id].href)) return
 
   const section = document.getElementById(id)
   if (id !== 'home' && !section) return

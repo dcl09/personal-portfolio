@@ -268,9 +268,9 @@
 }
 .e-project-preview-phone img { height: 100%; object-fit: cover; }
 @media (hover: hover) and (pointer: fine) {
-  :is(.e-project-preview-browser, .e-gallery-browser) :is(img, video) { cursor: url('/cursors/pointer.svg') 2 2, auto; }
-  :is(.e-project-preview-phone, .e-gallery-phone) :is(img, video) { cursor: url('/cursors/touch.svg') 12 12, auto; }
-  :is(.e-project-preview-terminal, .e-gallery-terminal) :is(img, video) { cursor: url('/cursors/pixel-arrow.svg') 2 2, auto; }
+  :is(.e-project-preview-browser, .e-gallery-browser) :is(img, video) { cursor: url('../public/cursors/pointer.svg') 2 2, auto; }
+  :is(.e-project-preview-phone, .e-gallery-phone) :is(img, video) { cursor: url('../public/cursors/touch.svg') 12 12, auto; }
+  :is(.e-project-preview-terminal, .e-gallery-terminal) :is(img, video) { cursor: url('../public/cursors/pixel-arrow.svg') 2 2, auto; }
 }
 .e-project-caption { padding-top: 16px; }
 .e-project-card-title {
@@ -628,7 +628,7 @@
 
 @font-face {
   font-family: 'Bricolage Wordmark';
-  src: url('/fonts/bricolage-wordmark.woff2') format('woff2');
+  src: url('../public/fonts/bricolage-wordmark.woff2') format('woff2');
   font-weight: 200 800;
   font-display: swap;
 }

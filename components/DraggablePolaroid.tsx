@@ -1,6 +1,7 @@
 'use client'
 
 import Image from 'next/image'
+import { withBasePath } from '@/lib/base-path'
 import { animate, motion, useMotionValue, useSpring, useTransform, useVelocity, type MotionValue } from 'motion/react'
 import { type KeyboardEvent, useEffect, useId, useRef, useState } from 'react'
 
@@ -184,7 +185,7 @@ export default function DraggablePolaroid() {
     >
       <motion.figure className="e-hero-portrait" style={{ rotate: reducedMotion ? 0 : rotation }}>
         <div className="e-hero-portrait-photo">
-          <Image src="/images/daniel-profile.jpg"
+          <Image src={withBasePath('/images/daniel-profile.jpg')}
             alt="Portrait of Daniel" width={2316} height={2493} loading="eager" unoptimized draggable={false}/>
         </div>
       </motion.figure>

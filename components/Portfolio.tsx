@@ -12,6 +12,7 @@ import Icon from './PortfolioIcon'
 import PortfolioNavigation from './PortfolioNavigation'
 import ProjectNavigationLink from './ProjectNavigationLink'
 import { CSSProperties, ReactNode, useEffect, useRef, useState } from 'react'
+import { withBasePath } from '@/lib/base-path'
 import { Project, ProjectClip, Screenshot, projects } from '@/lib/content'
 import { contact, defaultTheme, themeColors, type Theme } from '@/lib/portfolio'
 import './portfolio.css'
@@ -77,7 +78,7 @@ function Introduction() {
 }
 
 function ScreenshotImage({ screenshot, alt }: { screenshot: Screenshot; alt: string }) {
-  return <Image src={screenshot.src} alt={alt} width={screenshot.width} height={screenshot.height} unoptimized/>
+  return <Image src={withBasePath(screenshot.src)} alt={alt} width={screenshot.width} height={screenshot.height} unoptimized/>
 }
 
 function LoopingClip({ clip }: { clip: ProjectClip }) {
@@ -96,7 +97,7 @@ function LoopingClip({ clip }: { clip: ProjectClip }) {
     return () => reducedMotion.removeEventListener('change', pauseOnReducedMotion)
   }, [])
 
-  return <video ref={videoRef} src={clip.src} poster={clip.poster} width={clip.width} height={clip.height}
+  return <video ref={videoRef} src={withBasePath(clip.src)} poster={withBasePath(clip.poster)} width={clip.width} height={clip.height}
     aria-label={clip.caption} muted loop playsInline controls preload="none"/>
 }
 
@@ -221,7 +222,7 @@ export function CaseStudy({ project }: { project: Project }) {
     <div className={`e-gallery e-gallery-${project.preview}`}>
       {project.screenshots.map(screenshot => <figure key={screenshot.src}>
         {screenshot.animatedSrc ? <picture>
-          <source srcSet={screenshot.animatedSrc} media="(prefers-reduced-motion: no-preference)"/>
+          <source srcSet={withBasePath(screenshot.animatedSrc)} media="(prefers-reduced-motion: no-preference)"/>
           <ScreenshotImage screenshot={screenshot} alt={screenshot.caption}/>
         </picture> : <ScreenshotImage screenshot={screenshot} alt={screenshot.caption}/>}
         <figcaption aria-hidden="true">{screenshot.caption}</figcaption>
