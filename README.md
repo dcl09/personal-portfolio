@@ -14,3 +14,9 @@ npm run typecheck
 npm run build
 npm run start
 ```
+
+## License
+
+The original source code is available under the [MIT License](LICENSE). Rights to portfolio text, photos, screenshots, and demo videos remain with their respective owners and are outside the MIT grant.
+
+The [adapted timeline](components/ui/timeline-01-utils/SOURCE.md), [bundled fonts](public/fonts/bricolagegrotesque-OFL.txt), and [Devicon glyphs](THIRD_PARTY_NOTICES.md) retain their upstream licenses.
