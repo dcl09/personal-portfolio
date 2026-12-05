@@ -89,7 +89,7 @@ function DestinationLink({ id, current, className }: {
 }) {
   const { label, href } = destinations[id]
   const location = id !== 'home'
-  return <Link href={href} className={className} data-destination={id}
+  return <Link href={href} prefetch={false} className={className} data-destination={id}
     aria-label={label} aria-current={current === id ? (location ? 'location' : 'page') : undefined}
     onClick={event => scrollToCurrentDestination(event, id)}>
     <span className="e-nav-link-label">{label}</span>

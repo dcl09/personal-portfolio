@@ -1,6 +1,5 @@
 'use client'
 
-import Image from 'next/image'
 import { withBasePath } from '@/lib/base-path'
 import { animate, motion, useMotionValue, useSpring, useTransform, useVelocity, type MotionValue } from 'motion/react'
 import { type KeyboardEvent, useEffect, useId, useRef, useState } from 'react'
@@ -185,8 +184,14 @@ export default function DraggablePolaroid() {
     >
       <motion.figure className="e-hero-portrait" style={{ rotate: reducedMotion ? 0 : rotation }}>
         <div className="e-hero-portrait-photo">
-          <Image src={withBasePath('/images/daniel-profile.jpg')}
-            alt="Portrait of Daniel" width={2316} height={2493} loading="eager" unoptimized draggable={false}/>
+          <picture>
+            {/* The portrait is hidden at this breakpoint, so skip its network request */}
+            <source media="(max-width: 480px)" srcSet="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="/>
+            <img src={withBasePath('/images/daniel-profile-512.webp')}
+              srcSet={[256, 512, 768].map(width => `${withBasePath(`/images/daniel-profile-${width}.webp`)} ${width}w`).join(', ')}
+              sizes="(max-width: 700px) 135px, (max-width: 960px) 220px, 250px"
+              alt="Portrait of Daniel" width={2316} height={2493} fetchPriority="high" draggable={false}/>
+          </picture>
         </div>
       </motion.figure>
     </motion.div>

@@ -15,7 +15,7 @@ export default function ProjectNavigationLink(props: NavigationProps) {
     ? 'e-next-project'
     : `e-navigation-${direction}`
 
-  return <Link className={`e-navigation-link ${directionClass}`} href={props.href}>
+  return <Link className={`e-navigation-link ${directionClass}`} href={props.href} prefetch={props.href.startsWith('/#') ? false : undefined}>
     <span>{props.label}</span>
     {direction !== 'back' && <strong>{props.projectName}</strong>}
     <svg data-arrow={direction === 'next' ? 'right' : 'left'} className="e-icon" width="20" height="20" viewBox="0 0 24 24" fill="none"

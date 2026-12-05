@@ -5,6 +5,7 @@ export type Technology = 'PHP' | 'JavaScript' | 'SQLite' | 'React Native' | 'Exp
 export type Screenshot = {
   src: string
   animatedSrc?: string
+  variantWidths?: readonly number[]
   caption: string
   width: number
   height: number
@@ -48,10 +49,10 @@ export const projects: readonly Project[] = [
     ],
     stack: ['PHP', 'JavaScript', 'SQLite'],
     repository: 'https://github.com/dcl09/alloy',
-    cover: { src: '/images/projects/alloy-cover.webp', caption: 'Alloy homepage', width: 1920, height: 960 },
+    cover: { src: '/images/projects/alloy-cover.webp', variantWidths: [480, 800, 1200], caption: 'Alloy homepage', width: 1920, height: 960 },
     clips: [
-      { src: '/images/projects/alloy-homepage.mp4', poster: '/images/projects/alloy-homepage-poster.webp', caption: 'Alloy homepage walkthrough', width: 1920, height: 962 },
-      { src: '/images/projects/alloy-memberpage.mp4', poster: '/images/projects/alloy-memberpage-poster.webp', caption: 'Alloy member area walkthrough', width: 1920, height: 962 },
+      { src: '/images/projects/alloy-homepage.mp4', poster: '/images/projects/alloy-homepage-poster-1280.webp', caption: 'Alloy homepage walkthrough', width: 1920, height: 962 },
+      { src: '/images/projects/alloy-memberpage.mp4', poster: '/images/projects/alloy-memberpage-poster-1280.webp', caption: 'Alloy member area walkthrough', width: 1920, height: 962 },
     ],
     screenshots: [],
   },
@@ -68,14 +69,14 @@ export const projects: readonly Project[] = [
     ],
     stack: ['React Native', 'Expo', 'Firebase'],
     repository: 'https://github.com/dcl09/cents',
-    cover: { src: '/images/projects/cents-comparison.webp', caption: 'Shopping list with single-store and mixed-store price options', width: 392, height: 850 },
+    cover: { src: '/images/projects/cents-product.webp', caption: 'Product details with prices compared across supermarkets', width: 392, height: 850 },
     screenshots: [
       { src: '/images/projects/cents-shopping-list.webp', caption: 'Interactive checklist with items checked off', width: 392, height: 850 },
       { src: '/images/projects/cents-product.webp', caption: 'Product details with prices compared across supermarkets', width: 392, height: 850 },
       { src: '/images/projects/cents-home.webp', caption: 'Home screen with grocery offers and products', width: 392, height: 850 },
     ],
     clips: [
-      { src: '/images/projects/cents-demo.mp4', poster: '/images/projects/cents-home.webp', caption: 'Cents app demo', width: 392, height: 850 },
+      { src: '/images/projects/cents-demo-30fps.mp4', poster: '/images/projects/cents-home.webp', caption: 'Cents app demo', width: 392, height: 850 },
     ],
   },
   {
@@ -91,7 +92,7 @@ export const projects: readonly Project[] = [
     stack: ['Java', 'Lanterna', 'Gradle'],
     repository: 'https://github.com/dcl09/ascent',
     screenshots: [
-      { src: '/images/projects/ascent-gameplay.webp', animatedSrc: '/images/projects/ascent-gameplay.gif', caption: 'Dungeon gameplay with the player’s health and inventory on screen', width: 800, height: 742 },
+      { src: '/images/projects/ascent-gameplay.webp', variantWidths: [320, 560], animatedSrc: '/images/projects/ascent-gameplay-animated.webp', caption: 'Dungeon gameplay with the player’s health and inventory on screen', width: 800, height: 742 },
     ],
   },
   {
@@ -106,8 +107,8 @@ export const projects: readonly Project[] = [
     stack: ['Next.js', 'TypeScript'],
     demo: '/',
     screenshots: [
-      { src: '/images/projects/personal-website-home.webp', caption: 'Portfolio homepage in dark mode', width: 1440, height: 1160 },
-      { src: '/images/projects/personal-website-experience.webp', caption: 'Experience and education timeline in light mode', width: 1440, height: 900 },
+      { src: '/images/projects/personal-website-home.webp', variantWidths: [480, 768], caption: 'Portfolio homepage in dark mode', width: 1440, height: 1160 },
+      { src: '/images/projects/personal-website-experience.webp', variantWidths: [480, 768], caption: 'Experience and education timeline in light mode', width: 1440, height: 900 },
     ],
   },
 ]
