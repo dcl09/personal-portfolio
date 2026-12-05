@@ -1,9 +1,9 @@
-# Daniel’s engineering portfolio
+# Personal portfolio
 
 <img width="1920" height="962" alt="image" src="https://github.com/user-attachments/assets/58045ebb-ef75-4cbc-a09b-4523796a85bb" />
 
 
-This portfolio presents Daniel’s academic work, experience and education.
+This portfolio presents my academic work, personal projects and experience.
 
 ```sh
 npm ci
