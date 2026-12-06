@@ -1,7 +1,6 @@
 # Personal portfolio
 
-<img width="1920" height="962" alt="image" src="https://github.com/user-attachments/assets/58045ebb-ef75-4cbc-a09b-4523796a85bb" />
-
+<img width="1920" height="960" alt="image" src="https://github.com/user-attachments/assets/e3f40bf4-7b36-4085-913c-33d27a262a13" />
 
 This portfolio presents my academic work, personal projects and experience.
 
