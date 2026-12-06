@@ -22,7 +22,9 @@ npm run start
 The portfolio is hosted on GitHub Pages at [daniellobo.dev](https://daniellobo.dev/).
 The [deployment workflow](.github/workflows/nextjs.yml) builds and publishes the Next.js static export on pushes to `main`.
 
-The [CV download](https://shiny-king-beaa.up202306056.workers.dev/CV_Daniel_Lobo.pdf) is hosted separately on Cloudflare Workers Static Assets. 
+The [CV download](https://shiny-king-beaa.up202306056.workers.dev/CV_Daniel_Lobo.pdf) is hosted separately on Cloudflare Workers Static Assets.
+
+[Cloudflare Web Analytics](https://developers.cloudflare.com/web-analytics/) tracks portfolio visits and page views.
 
 ## Quality checks and dependency updates
 
