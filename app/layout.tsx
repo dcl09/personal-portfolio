@@ -22,6 +22,7 @@ export default function RootLayout({
 }: {
   children: React.ReactNode
 }) {
+  
   const initialColors = themeColors[defaultTheme]
   return (
     <html
@@ -29,7 +30,11 @@ export default function RootLayout({
       data-scroll-behavior="smooth"
       style={{ backgroundColor: initialColors.bg, colorScheme: defaultTheme }}
     >
-      <body>{children}</body>
+      <body>
+        {children}
+          // Cloudflare Web Analytics 
+          <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "582fafac0a29481d9f2900db640f642a"}'></script>
+      </body>
     </html>
   )
 }
