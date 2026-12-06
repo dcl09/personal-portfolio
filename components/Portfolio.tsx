@@ -1,10 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import Image from 'next/image'
 import { usePathname } from 'next/navigation'
-import TimelineBlock01 from '@/components/ui/timeline-01'
-import DraggablePolaroid from './DraggablePolaroid'
 import FooterWordmark from './FooterWordmark'
 import PortfolioLabel from './PortfolioLabel'
 import TechStack from './TechStack'
@@ -17,7 +14,7 @@ import { Project, ProjectClip, Screenshot, projects } from '@/lib/content'
 import { contact, defaultTheme, themeColors, type Theme } from '@/lib/portfolio'
 import './portfolio.css'
 
-const projectIndexUrl = '/projects'
+export const projectIndexUrl = '/projects'
 const themeKey = 'daniel-portfolio-theme'
 
 function useTheme() {
@@ -26,7 +23,10 @@ function useTheme() {
   useEffect(() => {
     try {
       const savedTheme = localStorage.getItem(themeKey)
-      if (savedTheme === 'light' || savedTheme === 'dark') setTheme(savedTheme)
+      if (savedTheme === 'light' || savedTheme === 'dark') {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- Load the browser-only preference after hydration
+        setTheme(savedTheme)
+      }
     } catch {
       // The toggle still works when browser storage is unavailable
     }
@@ -45,43 +45,53 @@ function useTheme() {
   return { theme, toggleTheme }
 }
 
-function mountIntro(name: HTMLSpanElement | null) {
-  if (!name) return
-  const listeners = new AbortController()
-  const options = { passive: true, signal: listeners.signal }
-  const finish = () => {
-    name.dataset.settled = 'true'
-    listeners.abort()
-  }
-  if (!name.getAnimations().length || window.scrollY || location.hash || document.activeElement !== document.body) finish()
-  else {
-    window.addEventListener('scroll', finish, options)
-    window.addEventListener('wheel', finish, options)
-    window.addEventListener('touchmove', finish, options)
-    window.addEventListener('focusin', finish, options)
-    window.addEventListener('keydown', event => { if (event.key === 'Tab') finish() }, options)
-    name.addEventListener('animationend', finish, options)
-  }
-  return () => listeners.abort()
+const browserGallerySizes =
+  '(max-width: 700px) calc(100vw - 46px), (max-width: 1399px) 90vw, (max-width: 1480px) calc(100vw - 160px), 1320px'
+const browserIndexSizes =
+  '(max-width: 530px) calc(100vw - 46px), min(790px, 49vw)'
+const browserFeaturedSizes =
+  '(max-width: 530px) calc(100vw - 46px), (max-width: 760px) 45vw, 29vw'
+
+function ScreenshotImage({
+  screenshot,
+  alt,
+  sizes,
+  loading = 'lazy',
+  fetchPriority,
+}: {
+  screenshot: Screenshot
+  alt: string
+  sizes?: string
+  loading?: 'eager' | 'lazy'
+  fetchPriority?: 'high'
+}) {
+  const src = withBasePath(screenshot.src)
+  const srcSet = screenshot.variantWidths
+    ?.map((width) => `${src.replace(/\.webp$/, `-${width}.webp`)} ${width}w`)
+    .concat(`${src} ${screenshot.width}w`)
+    .join(', ')
+
+  return (
+    <img
+      src={src}
+      srcSet={srcSet}
+      sizes={srcSet ? (sizes ?? 'auto') : undefined}
+      alt={alt}
+      width={screenshot.width}
+      height={screenshot.height}
+      loading={loading}
+      fetchPriority={fetchPriority}
+    />
+  )
 }
 
-function Introduction() {
-  return <section className="e-hero" id="home" aria-labelledby="intro-title">
-    <h1 id="intro-title">Hi! <span className="e-intro-name" ref={mountIntro}>I’m Daniel!</span></h1>
-    <DraggablePolaroid/>
-    <div className="e-intro-copy">
-      <p className="e-intro-lead">I’m a final-year Informatics and Computing Engineering student at FEUP.</p>
-      <p>I’m interested in full-stack development, with a focus on backend development and infrastructure.</p>
-      <a className="e-primary" href="#experience">Explore my experience<Icon name="arrow"/></a>
-    </div>
-  </section>
-}
-
-function ScreenshotImage({ screenshot, alt }: { screenshot: Screenshot; alt: string }) {
-  return <Image src={withBasePath(screenshot.src)} alt={alt} width={screenshot.width} height={screenshot.height} unoptimized/>
-}
-
-function LoopingClip({ clip }: { clip: ProjectClip }) {
+function LoopingClip({
+  clip,
+  deferAutoplay,
+}: {
+  clip: ProjectClip
+  deferAutoplay: boolean
+}) {
   const videoRef = useRef<HTMLVideoElement>(null)
 
   useEffect(() => {
@@ -89,177 +99,331 @@ function LoopingClip({ clip }: { clip: ProjectClip }) {
     if (!video) return
 
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
-    if (!reducedMotion.matches) void video.play().catch(() => undefined)
+    const play = () => {
+      if (!reducedMotion.matches) void video.play().catch(() => undefined)
+    }
+    const observer = deferAutoplay
+      ? new IntersectionObserver(
+          ([entry]) => {
+            if (!entry.isIntersecting) return
+            observer?.disconnect()
+            play()
+          },
+          { rootMargin: '320px' },
+        )
+      : undefined
+    if (observer) observer.observe(video)
+    else play()
+
     const pauseOnReducedMotion = () => {
       if (reducedMotion.matches) video.pause()
     }
     reducedMotion.addEventListener('change', pauseOnReducedMotion)
-    return () => reducedMotion.removeEventListener('change', pauseOnReducedMotion)
-  }, [])
+    return () => {
+      observer?.disconnect()
+      reducedMotion.removeEventListener('change', pauseOnReducedMotion)
+    }
+  }, [deferAutoplay])
 
-  return <video ref={videoRef} src={withBasePath(clip.src)} poster={withBasePath(clip.poster)} width={clip.width} height={clip.height}
-    aria-label={clip.caption} muted loop playsInline controls preload="none"/>
+  return (
+    <video
+      ref={videoRef}
+      src={withBasePath(clip.src)}
+      poster={withBasePath(clip.poster)}
+      width={clip.width}
+      height={clip.height}
+      aria-label={clip.caption}
+      muted
+      loop
+      playsInline
+      controls
+      preload="none"
+    />
+  )
 }
 
-function ProjectPreview({ project }: { project: Project }) {
-  return <div className={`e-project-preview e-project-preview-${project.preview}`}>
-    <div className="e-project-frame">
-      <ScreenshotImage screenshot={project.cover ?? project.screenshots[0]} alt=""/>
+export function ProjectPreview({
+  project,
+  first,
+  featured = false,
+}: {
+  project: Project
+  first: boolean
+  featured?: boolean
+}) {
+  const sizes =
+    project.preview === 'browser'
+      ? featured
+        ? browserFeaturedSizes
+        : browserIndexSizes
+      : undefined
+
+  return (
+    <div className={`e-project-preview e-project-preview-${project.preview}`}>
+      <div className="e-project-frame">
+        <ScreenshotImage
+          screenshot={project.cover ?? project.screenshots[0]}
+          alt=""
+          sizes={sizes}
+          loading={first ? 'eager' : 'lazy'}
+          fetchPriority={first && !featured ? 'high' : undefined}
+        />
+      </div>
     </div>
-  </div>
+  )
 }
 
 function MoreProjectsLink() {
   if (!contact.github) return null
 
-  return <a className="e-project-text-link e-project-external-link" href={contact.github}>
-    More projects on GitHub<Icon name="arrow"/>
-  </a>
+  return (
+    <a
+      className="e-project-text-link e-project-external-link"
+      href={contact.github}
+    >
+      More projects on GitHub
+      <Icon name="arrow" />
+    </a>
+  )
 }
 
 export function ProjectIndex() {
-  return <section className="e-case e-project-index" id="home" aria-labelledby="projects-title">
-    <ProjectNavigationLink direction="back" href="/#projects" label="Back to home"/>
-    <h1 id="projects-title">Projects</h1>
-    <div className="e-project-editorial">
-      {projects.map(project => (
-        <article key={project.slug} className="e-project-row">
-          <div className="e-project-row-copy">
-            <div className="e-project-row-title">
-              <h2>{project.name}</h2>
-              <PortfolioLabel>{project.category}</PortfolioLabel>
-            </div>
-            <p>{project.summary}</p>
-            <Link className="e-project-text-link" href={`${projectIndexUrl}/${project.slug}`} aria-label={`View ${project.name} project`}>
-              View project<Icon name="arrow"/>
-            </Link>
-          </div>
-          <ProjectPreview project={project}/>
-        </article>
-      ))}
-    </div>
-    <MoreProjectsLink/>
-  </section>
-}
-
-function FeaturedProjects() {
-  const featured = projects.filter(project => project.featured).slice(0, 3)
-
-  return <section className="e-projects" id="projects" aria-labelledby="projects-title">
-    <div className="e-projects-heading">
-      <h2 id="projects-title">Selected work</h2>
-      <Link className="e-project-text-link" href={projectIndexUrl}>All projects</Link>
-    </div>
-    <div className="e-project-grid">
-      {featured.map(project => (
-        <article className="e-project" key={project.slug}>
-          <Link className="e-project-link" href={`${projectIndexUrl}/${project.slug}`}>
-            <ProjectPreview project={project}/>
-            <div className="e-project-caption">
-              <div className="e-project-card-title">
-                <h3><span>{project.name}</span></h3>
+  return (
+    <section
+      className="e-case e-project-index"
+      id="home"
+      aria-labelledby="projects-title"
+    >
+      <ProjectNavigationLink
+        direction="back"
+        href="/#projects"
+        label="Back to home"
+      />
+      <h1 id="projects-title">Projects</h1>
+      <div className="e-project-editorial">
+        {projects.map((project, index) => (
+          <article key={project.slug} className="e-project-row">
+            <div className="e-project-row-copy">
+              <div className="e-project-row-title">
+                <h2>{project.name}</h2>
                 <PortfolioLabel>{project.category}</PortfolioLabel>
-                <Icon name="arrow"/>
               </div>
               <p>{project.summary}</p>
+              <Link
+                className="e-project-text-link"
+                href={`${projectIndexUrl}/${project.slug}`}
+                aria-label={`View ${project.name} project`}
+              >
+                View project
+                <Icon name="arrow" />
+              </Link>
             </div>
-          </Link>
-        </article>
-      ))}
-    </div>
-  </section>
+            <ProjectPreview project={project} first={index === 0} />
+          </article>
+        ))}
+      </div>
+      <MoreProjectsLink />
+    </section>
+  )
 }
 
 function Contact({ onHome }: { onHome: boolean }) {
   if (!onHome) {
-    return <footer className="e-contact" data-footer="social">
-      <div className="e-contact-links">
-        {contact.github && <a href={contact.github}><Icon name="github"/>GitHub</a>}
-        {contact.linkedin && <a href={contact.linkedin}><Icon name="linkedin"/>LinkedIn</a>}
-      </div>
-    </footer>
+    return (
+      <footer className="e-contact" data-footer="social">
+        <div className="e-contact-links">
+          {contact.github && (
+            <a href={contact.github}>
+              <Icon name="github" />
+              GitHub
+            </a>
+          )}
+          {contact.linkedin && (
+            <a href={contact.linkedin}>
+              <Icon name="linkedin" />
+              LinkedIn
+            </a>
+          )}
+        </div>
+      </footer>
+    )
   }
 
-  return <footer className="e-contact" data-footer="gradient" id="contact">
-    <div className="e-footer-invitation">
-      <h2>Let’s talk.</h2>
-      <div className="e-footer-actions">
-        {contact.linkedin && <a className="e-footer-contact-button" href={contact.linkedin}>
-          <Icon name="linkedin"/>Contact me on LinkedIn
-        </a>}
-        {contact.github && <a className="e-footer-secondary" href={contact.github}><Icon name="github"/>GitHub</a>}
-        {contact.email && <a className="e-footer-secondary" href={`mailto:${contact.email}`}><Icon name="email"/>Email</a>}
-        {contact.cv && <a className="e-footer-secondary" href={contact.cv}>
-          <Icon name="download"/>View CV
-        </a>}
+  return (
+    <footer className="e-contact" data-footer="gradient" id="contact">
+      <div className="e-footer-invitation">
+        <h2>Let’s talk.</h2>
+        <div className="e-footer-actions">
+          {contact.linkedin && (
+            <a className="e-footer-contact-button" href={contact.linkedin}>
+              <Icon name="linkedin" />
+              Contact me on LinkedIn
+            </a>
+          )}
+          {contact.github && (
+            <a className="e-footer-secondary" href={contact.github}>
+              <Icon name="github" />
+              GitHub
+            </a>
+          )}
+          {contact.email && (
+            <a className="e-footer-secondary" href={`mailto:${contact.email}`}>
+              <Icon name="email" />
+              Email
+            </a>
+          )}
+          {contact.cv && (
+            <a
+              className="e-footer-secondary"
+              href={contact.cv}
+              download="Daniel-Lobo-CV.pdf"
+            >
+              <Icon name="download" />
+              Download CV
+            </a>
+          )}
+        </div>
       </div>
-    </div>
-    <FooterWordmark/>
-  </footer>
+      <FooterWordmark />
+    </footer>
+  )
 }
 
 export function CaseStudy({ project }: { project: Project }) {
-  const projectIndex = projects.findIndex(item => item.slug === project.slug)
+  const projectIndex = projects.findIndex((item) => item.slug === project.slug)
   const previous = projects[projectIndex - 1]
   const next = projects[projectIndex + 1]
 
-  return <article className="e-case" id="home">
-    <ProjectNavigationLink direction="back" href={projectIndexUrl} label="Back to projects"/>
-    <div className="e-case-title">
-      <h1>{project.name}</h1>
-      <PortfolioLabel className="e-case-category">{project.category}</PortfolioLabel>
-    </div>
-    <div className="e-case-meta">
-      <TechStack stack={project.stack}/>
-      <div className="e-case-actions">
-        {project.repository && <a className="e-action e-action-primary" href={project.repository}><Icon name="github"/>View on GitHub</a>}
-        {project.demo && <Link className={project.repository ? 'e-action' : 'e-action e-action-primary'} href={project.demo}>See demo<Icon name="arrow"/></Link>}
+  return (
+    <article className="e-case" id="home">
+      <ProjectNavigationLink
+        direction="back"
+        href={projectIndexUrl}
+        label="Back to projects"
+      />
+      <div className="e-case-title">
+        <h1>{project.name}</h1>
+        <PortfolioLabel className="e-case-category">
+          {project.category}
+        </PortfolioLabel>
       </div>
-    </div>
-    <div className="e-case-copy">
-      {project.description.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
-    </div>
-    <div className={`e-gallery e-gallery-${project.preview}`}>
-      {project.screenshots.map(screenshot => <figure key={screenshot.src}>
-        {screenshot.animatedSrc ? <picture>
-          <source srcSet={withBasePath(screenshot.animatedSrc)} media="(prefers-reduced-motion: no-preference)"/>
-          <ScreenshotImage screenshot={screenshot} alt={screenshot.caption}/>
-        </picture> : <ScreenshotImage screenshot={screenshot} alt={screenshot.caption}/>}
-        <figcaption aria-hidden="true">{screenshot.caption}</figcaption>
-      </figure>)}
-      {project.clips?.map(clip => <figure key={clip.src}>
-        <LoopingClip clip={clip}/>
-        <figcaption>{clip.caption}</figcaption>
-      </figure>)}
-    </div>
-    <nav className="e-project-pagination" aria-label="Project navigation">
-      {previous && <ProjectNavigationLink direction="previous" href={`${projectIndexUrl}/${previous.slug}`} label="Previous project" projectName={previous.name}/>}
-      {next
-        ? <ProjectNavigationLink direction="next" href={`${projectIndexUrl}/${next.slug}`} label="Next project" projectName={next.name}/>
-        : <MoreProjectsLink/>}
-    </nav>
-  </article>
-}
+      <div className="e-case-meta">
+        <TechStack stack={project.stack} />
+        <div className="e-case-actions">
+          {project.repository && (
+            <a className="e-action e-action-primary" href={project.repository}>
+              <Icon name="github" />
+              View on GitHub
+            </a>
+          )}
+          {project.demo && (
+            <Link
+              className={
+                project.repository ? 'e-action' : 'e-action e-action-primary'
+              }
+              href={project.demo}
+              prefetch={project.demo === '/' ? false : undefined}
+            >
+              See demo
+              <Icon name="arrow" />
+            </Link>
+          )}
+        </div>
+      </div>
+      <div className="e-case-copy">
+        {project.description.map((paragraph) => (
+          <p key={paragraph}>{paragraph}</p>
+        ))}
+      </div>
+      <div className={`e-gallery e-gallery-${project.preview}`}>
+        {project.screenshots.map((screenshot, index) => {
+          const critical = index === 0 && project.preview !== 'phone'
+          const sizes =
+            project.preview === 'browser'
+              ? browserGallerySizes
+              : 'min(800px, 90vw)'
+          const image = (
+            <ScreenshotImage
+              screenshot={screenshot}
+              alt={screenshot.caption}
+              sizes={sizes}
+              loading={critical ? 'eager' : 'lazy'}
+              fetchPriority={critical ? 'high' : undefined}
+            />
+          )
 
-export function PortfolioHome() {
-  return <><Introduction/><FeaturedProjects/><TimelineBlock01/></>
+          return (
+            <figure key={screenshot.src}>
+              {screenshot.animatedSrc ? (
+                <picture>
+                  <source
+                    srcSet={withBasePath(screenshot.animatedSrc)}
+                    media="(prefers-reduced-motion: no-preference)"
+                  />
+                  {image}
+                </picture>
+              ) : (
+                image
+              )}
+              <figcaption aria-hidden="true">{screenshot.caption}</figcaption>
+            </figure>
+          )
+        })}
+        {project.clips?.map((clip, index) => (
+          <figure key={clip.src}>
+            <LoopingClip clip={clip} deferAutoplay={index > 0} />
+            <figcaption>{clip.caption}</figcaption>
+          </figure>
+        ))}
+      </div>
+      <nav className="e-project-pagination" aria-label="Project navigation">
+        {previous && (
+          <ProjectNavigationLink
+            direction="previous"
+            href={`${projectIndexUrl}/${previous.slug}`}
+            label="Previous project"
+            projectName={previous.name}
+          />
+        )}
+        {next ? (
+          <ProjectNavigationLink
+            direction="next"
+            href={`${projectIndexUrl}/${next.slug}`}
+            label="Next project"
+            projectName={next.name}
+          />
+        ) : (
+          <MoreProjectsLink />
+        )}
+      </nav>
+    </article>
+  )
 }
 
 export default function Portfolio({ children }: { children: ReactNode }) {
   const onHome = usePathname() === '/'
   const { theme, toggleTheme } = useTheme()
   const style = {
-    ...Object.fromEntries(Object.entries(themeColors[theme]).map(([key, value]) => [`--e-${key}`, value])),
+    ...Object.fromEntries(
+      Object.entries(themeColors[theme]).map(([key, value]) => [
+        `--e-${key}`,
+        value,
+      ]),
+    ),
     colorScheme: theme,
   } as CSSProperties
 
-  return <div className="e-portfolio" data-theme={theme} style={style}>
-    <div className="e-atmosphere" aria-hidden="true"/>
-    <a className="e-skip" href="#main-content">Skip to content</a>
-    <PortfolioNavigation theme={theme} toggleTheme={toggleTheme}/>
-    <main id="main-content" tabIndex={-1}>
-      {children}
-    </main>
-    <Contact onHome={onHome}/>
-  </div>
+  return (
+    <div className="e-portfolio" data-theme={theme} style={style}>
+      <div className="e-atmosphere" aria-hidden="true" />
+      <a className="e-skip" href="#main-content">
+        Skip to content
+      </a>
+      <PortfolioNavigation theme={theme} toggleTheme={toggleTheme} />
+      <main id="main-content" tabIndex={-1}>
+        {children}
+      </main>
+      <Contact onHome={onHome} />
+    </div>
+  )
 }

@@ -6,19 +6,27 @@ export default function FooterWordmark() {
   useEffect(() => {
     const element = word.current!
     const letters = Array.from(element.children) as HTMLElement[]
-    const enabled = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)')
+    const enabled = matchMedia(
+      '(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)',
+    )
     let frame = 0
     let pointerX = 0
     let pointerY = 0
 
     function update() {
       frame = 0
-      const boxes = letters.map(letter => letter.getBoundingClientRect())
-      const radius = element.offsetHeight * .95
+      const boxes = letters.map((letter) => letter.getBoundingClientRect())
+      const radius = element.offsetHeight * 0.95
       boxes.forEach((box, i) => {
-        const distance = Math.hypot(pointerX - box.left - box.width / 2, pointerY - box.top - box.height / 2)
+        const distance = Math.hypot(
+          pointerX - box.left - box.width / 2,
+          pointerY - box.top - box.height / 2,
+        )
         const influence = Math.max(0, 1 - distance / radius)
-        letters[i].style.setProperty('--letter-weight', String(Math.round(700 + 100 * influence ** 2)))
+        letters[i].style.setProperty(
+          '--letter-weight',
+          String(Math.round(700 + 100 * influence ** 2)),
+        )
       })
     }
 
@@ -32,7 +40,9 @@ export default function FooterWordmark() {
     function reset() {
       cancelAnimationFrame(frame)
       frame = 0
-      letters.forEach(letter => letter.style.removeProperty('--letter-weight'))
+      letters.forEach((letter) =>
+        letter.style.removeProperty('--letter-weight'),
+      )
     }
 
     element.addEventListener('pointermove', move)
@@ -48,9 +58,15 @@ export default function FooterWordmark() {
     }
   }, [])
 
-  return <div className="e-footer-wordmark" aria-hidden="true">
-    <span ref={word}>{Array.from('Daniel', letter =>
-      <span className="e-footer-letter" data-letter={letter} key={letter}>{letter}</span>
-    )}</span>
-  </div>
+  return (
+    <div className="e-footer-wordmark" aria-hidden="true">
+      <span ref={word}>
+        {Array.from('Daniel', (letter) => (
+          <span className="e-footer-letter" data-letter={letter} key={letter}>
+            {letter}
+          </span>
+        ))}
+      </span>
+    </div>
+  )
 }
