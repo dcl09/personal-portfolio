@@ -10,19 +10,23 @@ export function generateStaticParams() {
 
 async function getProject(params: PageProps<'/projects/[slug]'>['params']) {
   const { slug } = await params
-  const project = projects.find(project => project.slug === slug)
+  const project = projects.find((project) => project.slug === slug)
 
   if (!project) notFound()
 
   return project
 }
 
-export async function generateMetadata({ params }: PageProps<'/projects/[slug]'>) {
+export async function generateMetadata({
+  params,
+}: PageProps<'/projects/[slug]'>) {
   const project = await getProject(params)
   return { title: project.name }
 }
 
-export default async function ProjectPage({ params }: PageProps<'/projects/[slug]'>) {
+export default async function ProjectPage({
+  params,
+}: PageProps<'/projects/[slug]'>) {
   const project = await getProject(params)
-  return <CaseStudy project={project}/>
+  return <CaseStudy project={project} />
 }

@@ -25,4 +25,14 @@ export const themeColors: Record<Theme, Record<string, string>> = {
   },
 }
 
-export const contact = { github: 'https://github.com/dcl09', linkedin: 'https://www.linkedin.com/in/daniel-lobo-758051330/', email: null, cv: process.env.NEXT_PUBLIC_CV_URL || null } as { github: string | null; linkedin: string | null; email: string | null; cv: string | null }
+export const contact = {
+  github: 'https://github.com/dcl09',
+  linkedin: 'https://www.linkedin.com/in/daniel-lobo-758051330/',
+  email: null,
+  cv: process.env.NEXT_PUBLIC_CV_URL || null,
+} as {
+  github: string | null
+  linkedin: string | null
+  email: string | null
+  cv: string | null
+}
