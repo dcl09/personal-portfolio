@@ -55,6 +55,7 @@ export default function DraggablePolaroid() {
   const limits = useRef({ x: stopped, y: stopped })
   const origin = useRef({ x: 0, y: 0 })
   const [dragging, setDragging] = useState(false)
+  const [discovered, setDiscovered] = useState(false)
   const helpId = useId()
   const [reducedMotion, setReducedMotion] = useState(false)
   const x = useMotionValue(0)
@@ -163,12 +164,13 @@ export default function DraggablePolaroid() {
 
     const [dx, dy] = direction
     const step = event.shiftKey ? 40 : 14
+    setDiscovered(true)
     x.jump(clamp(visibleX.get() + dx * step, restingLimits(limits.current.x)))
     y.jump(clamp(visibleY.get() + dy * step, restingLimits(limits.current.y)))
   }
 
   return (
-    <div className="e-portrait-slot" ref={slot}>
+    <div className="e-portrait-slot" data-discovered={discovered} ref={slot}>
       <motion.div
         className="e-portrait-drag"
         role="group"
@@ -178,13 +180,23 @@ export default function DraggablePolaroid() {
         data-dragging={dragging}
         style={{ x: visibleX, y: visibleY }}
         onPointerDownCapture={(event) => {
-          if (!event.isPrimary || event.button !== 0) return
+          if (
+            !event.isPrimary ||
+            event.button !== 0 ||
+            event.pointerType === 'touch'
+          )
+            return
           x.jump(visibleX.get())
           y.jump(visibleY.get())
           origin.current = { x: x.get(), y: y.get() }
         }}
-        onPanStart={() => setDragging(true)}
-        onPan={(_, { offset }) => {
+        onPanStart={(event) => {
+          if (event.pointerType === 'touch') return
+          setDragging(true)
+          setDiscovered(true)
+        }}
+        onPan={(event, { offset }) => {
+          if ((event as PointerEvent).pointerType === 'touch') return
           x.set(
             track(origin.current.x + offset.x, limits.current.x, reducedMotion),
           )
@@ -193,6 +205,7 @@ export default function DraggablePolaroid() {
           )
         }}
         onPanEnd={(event, { velocity }) => {
+          if ((event as PointerEvent).pointerType === 'touch') return
           setDragging(false)
           if (reducedMotion || event.type === 'pointercancel') {
             x.jump(clamp(x.get(), restingLimits(limits.current.x)))
@@ -209,31 +222,31 @@ export default function DraggablePolaroid() {
           style={{ rotate: reducedMotion ? 0 : rotation }}
         >
           <div className="e-hero-portrait-photo">
-            <picture>
-              {/* The portrait is hidden at this breakpoint, so skip its network request */}
-              <source
-                media="(max-width: 480px)"
-                srcSet="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="
-              />
-              <img
-                src={withBasePath('/images/daniel-profile-512.webp')}
-                srcSet={[256, 512, 768]
-                  .map(
-                    (width) =>
-                      `${withBasePath(`/images/daniel-profile-${width}.webp`)} ${width}w`,
-                  )
-                  .join(', ')}
-                sizes="(max-width: 700px) 135px, (max-width: 960px) 220px, 250px"
-                alt="Portrait of Daniel"
-                width={2316}
-                height={2493}
-                fetchPriority="high"
-                draggable={false}
-              />
-            </picture>
+            <img
+              src={withBasePath('/images/daniel-profile-512.webp')}
+              srcSet={[256, 512, 768]
+                .map(
+                  (width) =>
+                    `${withBasePath(`/images/daniel-profile-${width}.webp`)} ${width}w`,
+                )
+                .join(', ')}
+              sizes="(max-width: 480px) 118px, (max-width: 700px) 135px, (max-width: 960px) 220px, 250px"
+              alt="Portrait of Daniel"
+              width={2316}
+              height={2493}
+              fetchPriority="high"
+              draggable={false}
+            />
           </div>
         </motion.figure>
       </motion.div>
+      <span className="e-portrait-hint" aria-hidden="true">
+        <svg width="48" height="23" viewBox="0 0 48 23" fill="none">
+          <path d="M46 19C31 23 13 19 5 5" strokeDasharray="2.5 3.5" />
+          <path d="M4 13 4 4l9 2" />
+        </svg>
+        <span className="e-portrait-hint-label">Drag me</span>
+      </span>
       <span className="e-portrait-keyboard-help" id={helpId}>
         Use the arrow keys to move the photo and Home to return it to its
         original position.

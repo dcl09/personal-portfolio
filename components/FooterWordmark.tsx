@@ -5,7 +5,6 @@ export default function FooterWordmark() {
 
   useEffect(() => {
     const element = word.current!
-    const letters = Array.from(element.children) as HTMLElement[]
     const enabled = matchMedia(
       '(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)',
     )
@@ -15,19 +14,12 @@ export default function FooterWordmark() {
 
     function update() {
       frame = 0
-      const boxes = letters.map((letter) => letter.getBoundingClientRect())
-      const radius = element.offsetHeight * 0.95
-      boxes.forEach((box, i) => {
-        const distance = Math.hypot(
-          pointerX - box.left - box.width / 2,
-          pointerY - box.top - box.height / 2,
-        )
-        const influence = Math.max(0, 1 - distance / radius)
-        letters[i].style.setProperty(
-          '--letter-weight',
-          String(Math.round(700 + 100 * influence ** 2)),
-        )
-      })
+      const box = element.getBoundingClientRect()
+      const horizontal = (pointerX - box.left) / box.width - 0.5
+      const vertical = (pointerY - box.top) / box.height - 0.5
+      element.style.setProperty('--wordmark-x', `${8 + horizontal * 34}px`)
+      element.style.setProperty('--wordmark-y', `${10 + vertical * 14}px`)
+      element.dataset.print = 'true'
     }
 
     function move(event: PointerEvent) {
@@ -40,9 +32,7 @@ export default function FooterWordmark() {
     function reset() {
       cancelAnimationFrame(frame)
       frame = 0
-      letters.forEach((letter) =>
-        letter.style.removeProperty('--letter-weight'),
-      )
+      delete element.dataset.print
     }
 
     element.addEventListener('pointermove', move)
@@ -60,7 +50,7 @@ export default function FooterWordmark() {
 
   return (
     <div className="e-footer-wordmark" aria-hidden="true">
-      <span ref={word}>
+      <span className="e-footer-print" ref={word}>
         {Array.from('Daniel', (letter) => (
           <span className="e-footer-letter" data-letter={letter} key={letter}>
             {letter}

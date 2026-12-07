@@ -1,13 +1,6 @@
 'use client'
 
 import { ReactNode, useEffect, useRef } from 'react'
-import {
-  motion,
-  useReducedMotion,
-  useScroll,
-  useSpring,
-  useTransform,
-} from 'motion/react'
 import './timeline.css'
 
 interface TimelineItemProps {
@@ -20,20 +13,93 @@ interface TimelineItemProps {
 
 export default function Timeline({ items }: { items: TimelineItemProps[] }) {
   const container = useRef<HTMLDivElement>(null)
-  const reduced = useReducedMotion()
-  const { scrollYProgress } = useScroll({
-    target: container,
-    offset: ['start center', 'end center'],
-  })
-  const progress = useSpring(scrollYProgress, {
-    stiffness: 100,
-    damping: 30,
-    restDelta: 0.001,
-  })
-  const dotTop = useTransform(progress, [0, 1], ['0%', '100%'])
+  useEffect(() => {
+    const root = container.current!
+    const track = root.querySelector<HTMLElement>('.experience-story-track')!
+    const headings = [...root.querySelectorAll('h3')]
+    const markers = [
+      ...track.querySelectorAll<HTMLElement>('.experience-story-stop'),
+    ]
+    let stops: number[] = []
+    let trackHeight = 1
+    let active = -1
+    let previousScroll = window.scrollY
+    let frame = 0
+
+    function select(index: number, travel: boolean) {
+      active = index
+      const offset = stops[index] ?? 0
+      track.dataset.travel = String(travel)
+      track.style.setProperty('--timeline-offset', `${offset}px`)
+      track.style.setProperty(
+        '--timeline-progress',
+        String(offset / trackHeight),
+      )
+      markers.forEach((marker, stop) => {
+        marker.dataset.active = String(stop === index)
+      })
+    }
+
+    function readScroll(instant = false) {
+      const readingLine =
+        window.innerHeight * 0.52 - track.getBoundingClientRect().top
+      const next =
+        readingLine < 0
+          ? -1
+          : Math.max(
+              0,
+              stops.findLastIndex((stop) => stop <= readingLine),
+            )
+      const skipped = Math.abs(next - active) > 1
+      const jumped =
+        Math.abs(window.scrollY - previousScroll) > window.innerHeight * 0.55
+      if (next !== active || instant)
+        select(next, !instant && !skipped && !jumped)
+      previousScroll = window.scrollY
+    }
+
+    function measure() {
+      const bounds = track.getBoundingClientRect()
+      trackHeight = bounds.height || 1
+      stops = headings.map((heading, index) => {
+        const box = heading.getBoundingClientRect()
+        const offset = box.top + box.height / 2 - bounds.top
+        markers[index].style.top = `${offset}px`
+        return offset
+      })
+      track.dataset.ready = 'true'
+      readScroll(true)
+    }
+
+    function scheduleRead() {
+      if (frame) return
+      frame = requestAnimationFrame(() => {
+        frame = 0
+        readScroll()
+      })
+    }
+
+    measure()
+    const observer = new ResizeObserver(measure)
+    for (const element of [
+      root,
+      ...headings,
+      ...root.querySelectorAll('article'),
+    ])
+      observer.observe(element)
+    window.addEventListener('scroll', scheduleRead, { passive: true })
+    window.addEventListener('resize', measure)
+    return () => {
+      observer.disconnect()
+      cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', scheduleRead)
+      window.removeEventListener('resize', measure)
+    }
+  }, [items])
 
   useEffect(() => {
-    if (reduced || !('IntersectionObserver' in window)) return
+    if (!('IntersectionObserver' in window)) return
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)')
     const root = container.current!
     const entries = root.querySelectorAll<HTMLElement>(
       '.experience-story-entry',
@@ -47,6 +113,7 @@ export default function Timeline({ items }: { items: TimelineItemProps[] }) {
         observer.unobserve(change.target)
         // A jump into the reading area should land on settled text
         if (
+          reduced.matches ||
           change.boundingClientRect.top < window.innerHeight - 24 ||
           entry.matches(':focus-within')
         )
@@ -82,20 +149,15 @@ export default function Timeline({ items }: { items: TimelineItemProps[] }) {
         delete entry.dataset.reveal
       })
     }
-  }, [reduced])
+  }, [items])
   return (
     <div ref={container} className="experience-story">
       <div className="experience-story-track" aria-hidden="true">
-        <motion.div
-          className="experience-story-progress"
-          style={{ scaleY: reduced ? 1 : progress, originY: 0 }}
-        />
-        {!reduced && (
-          <motion.div
-            className="experience-story-dot"
-            style={{ top: dotTop }}
-          />
-        )}
+        <div className="experience-story-progress" />
+        <div className="experience-story-dot" />
+        {items.map((item) => (
+          <span className="experience-story-stop" key={item.title} />
+        ))}
       </div>
       {items.map((item, index) => (
         <article
