@@ -81,11 +81,7 @@ function useNavigationPosition() {
     }
   }, [pathname])
 
-  const current = pathname?.startsWith('/projects')
-    ? 'projects'
-    : pathname?.startsWith('/experience')
-      ? 'experience'
-      : position.section
+  const current = pathname === '/' ? position.section : undefined
   return { scrolled: position.scrolled, current }
 }
 
@@ -137,7 +133,7 @@ function DestinationLink({
   className,
 }: {
   id: Destination
-  current: Destination
+  current: Destination | undefined
   className?: string
 }) {
   const { label, href } = destinations[id]

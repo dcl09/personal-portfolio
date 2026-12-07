@@ -20,8 +20,11 @@
   position: absolute;
   inset: 0;
   background: var(--e-accent);
+  transform: scaleY(var(--timeline-progress, 0));
+  transform-origin: top;
 }
-.experience-story-dot {
+.experience-story-dot,
+.experience-story-stop {
   position: absolute;
   left: 50%;
   width: 14px;
@@ -30,7 +33,19 @@
   border-radius: 50%;
   background: var(--e-accent);
   box-shadow: 0 3px 8px #10282025;
-  transform: translate(-50%, -50%);
+  translate: -50% -50%;
+}
+.experience-story-dot {
+  top: 0;
+  transform: translateY(var(--timeline-offset, 0px));
+}
+.experience-story-track:not([data-ready='true']) .experience-story-dot,
+.experience-story-stop {
+  display: none;
+}
+.experience-story-track[data-travel='true']
+  :is(.experience-story-dot, .experience-story-progress) {
+  transition: transform 300ms cubic-bezier(0.22, 0.75, 0.25, 1);
 }
 .experience-story-entry {
   position: relative;
@@ -127,11 +142,16 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .experience-story-progress {
-    transform: scaleY(1) !important;
-  }
-  .experience-story-dot {
+  .experience-story-track[data-ready='true'] .experience-story-dot {
     display: none;
+  }
+  .experience-story-track[data-ready='true'] .experience-story-stop {
+    display: block;
+    background: var(--e-line);
+    box-shadow: none;
+  }
+  .experience-story-stop[data-active='true'] {
+    background: var(--e-accent) !important;
   }
 }
 

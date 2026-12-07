@@ -7,6 +7,11 @@ import PortfolioLabel from './PortfolioLabel'
 import TechStack from './TechStack'
 import Icon from './PortfolioIcon'
 import PortfolioNavigation from './PortfolioNavigation'
+import {
+  ProjectBrowsingProvider,
+  ProjectCardLink,
+  projectIndexUrl,
+} from './ProjectBrowsing'
 import ProjectNavigationLink from './ProjectNavigationLink'
 import { CSSProperties, ReactNode, useEffect, useRef, useState } from 'react'
 import { withBasePath } from '@/lib/base-path'
@@ -14,7 +19,6 @@ import { Project, ProjectClip, Screenshot, projects } from '@/lib/content'
 import { contact, defaultTheme, themeColors, type Theme } from '@/lib/portfolio'
 import './portfolio.css'
 
-export const projectIndexUrl = '/projects'
 const themeKey = 'daniel-portfolio-theme'
 
 function useTheme() {
@@ -142,6 +146,76 @@ function LoopingClip({
   )
 }
 
+function HoverClip({ src }: { src: string }) {
+  const videoRef = useRef<HTMLVideoElement>(null)
+
+  useEffect(() => {
+    const video = videoRef.current
+    const card = video?.closest('a')
+    if (!video || !card) return
+
+    const enabled = matchMedia(
+      '(any-hover: hover) and (any-pointer: fine) and (prefers-reduced-motion: no-preference)',
+    )
+    const listeners = new AbortController()
+    const options = { signal: listeners.signal }
+    let timer: ReturnType<typeof setTimeout>
+    let hovered = false
+
+    const stop = () => {
+      hovered = false
+      clearTimeout(timer)
+      delete video.dataset.playing
+      video.pause()
+    }
+
+    const start = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse' || !enabled.matches || document.hidden)
+        return
+
+      hovered = true
+      timer = setTimeout(() => {
+        // Defer assigning the source so the page requests no preview video on load
+        if (!video.getAttribute('src')) video.src = src
+        else if (video.readyState >= HTMLMediaElement.HAVE_METADATA)
+          video.currentTime = 0
+        void video.play().catch(() => undefined)
+      }, 120)
+    }
+
+    const showPlaying = () => {
+      if (hovered) video.dataset.playing = 'true'
+    }
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) stop()
+    })
+    observer.observe(video)
+    card.addEventListener('pointerenter', start, options)
+    card.addEventListener('pointerleave', stop, options)
+    video.addEventListener('playing', showPlaying, options)
+    document.addEventListener('visibilitychange', stop, options)
+    enabled.addEventListener('change', stop, options)
+    return () => {
+      listeners.abort()
+      observer.disconnect()
+      stop()
+    }
+  }, [src])
+
+  return (
+    <video
+      ref={videoRef}
+      className="e-project-hover-clip"
+      muted
+      loop
+      playsInline
+      preload="none"
+      aria-hidden="true"
+    />
+  )
+}
+
 export function ProjectPreview({
   project,
   first,
@@ -161,13 +235,18 @@ export function ProjectPreview({
   return (
     <div className={`e-project-preview e-project-preview-${project.preview}`}>
       <div className="e-project-frame">
-        <ScreenshotImage
-          screenshot={project.cover ?? project.screenshots[0]}
-          alt=""
-          sizes={sizes}
-          loading={first ? 'eager' : 'lazy'}
-          fetchPriority={first && !featured ? 'high' : undefined}
-        />
+        <div className="e-project-preview-screen">
+          <ScreenshotImage
+            screenshot={project.cover ?? project.screenshots[0]}
+            alt=""
+            sizes={sizes}
+            loading={first ? 'eager' : 'lazy'}
+            fetchPriority={first && !featured ? 'high' : undefined}
+          />
+          {project.hoverClip && (
+            <HoverClip src={withBasePath(project.hoverClip)} />
+          )}
+        </div>
       </div>
     </div>
   )
@@ -197,28 +276,30 @@ export function ProjectIndex() {
       <ProjectNavigationLink
         direction="back"
         href="/#projects"
-        label="Back to home"
+        label="Back to selected work"
       />
-      <h1 id="projects-title">Projects</h1>
+      <h1 id="projects-title">All projects</h1>
       <div className="e-project-editorial">
         {projects.map((project, index) => (
-          <article key={project.slug} className="e-project-row">
-            <div className="e-project-row-copy">
-              <div className="e-project-row-title">
-                <h2>{project.name}</h2>
-                <PortfolioLabel>{project.category}</PortfolioLabel>
+          <article key={project.slug} className="e-project-list-item">
+            <ProjectCardLink
+              className="e-project-row"
+              slug={project.slug}
+              origin="catalogue"
+            >
+              <div className="e-project-row-copy">
+                <div className="e-project-row-title">
+                  <h2>{project.name}</h2>
+                  <PortfolioLabel>{project.category}</PortfolioLabel>
+                </div>
+                <p>{project.summary}</p>
+                <span className="e-project-text-link">
+                  View project
+                  <Icon name="arrow" />
+                </span>
               </div>
-              <p>{project.summary}</p>
-              <Link
-                className="e-project-text-link"
-                href={`${projectIndexUrl}/${project.slug}`}
-                aria-label={`View ${project.name} project`}
-              >
-                View project
-                <Icon name="arrow" />
-              </Link>
-            </div>
-            <ProjectPreview project={project} first={index === 0} />
+              <ProjectPreview project={project} first={index === 0} />
+            </ProjectCardLink>
           </article>
         ))}
       </div>
@@ -300,6 +381,7 @@ export function CaseStudy({ project }: { project: Project }) {
         direction="back"
         href={projectIndexUrl}
         label="Back to projects"
+        projectReturn
       />
       <div className="e-case-title">
         <h1>{project.name}</h1>
@@ -324,7 +406,7 @@ export function CaseStudy({ project }: { project: Project }) {
               href={project.demo}
               prefetch={project.demo === '/' ? false : undefined}
             >
-              See demo
+              {project.demo === '/' ? 'View homepage' : 'See demo'}
               <Icon name="arrow" />
             </Link>
           )}
@@ -420,9 +502,11 @@ export default function Portfolio({ children }: { children: ReactNode }) {
         Skip to content
       </a>
       <PortfolioNavigation theme={theme} toggleTheme={toggleTheme} />
-      <main id="main-content" tabIndex={-1}>
-        {children}
-      </main>
+      <ProjectBrowsingProvider>
+        <main id="main-content" tabIndex={-1}>
+          {children}
+        </main>
+      </ProjectBrowsingProvider>
       <Contact onHome={onHome} />
     </div>
   )

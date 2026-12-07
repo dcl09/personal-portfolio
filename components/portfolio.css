@@ -339,13 +339,13 @@
   box-shadow: 0 12px 28px rgb(7 16 41 / 0.22);
 }
 .e-portrait-slot {
+  position: relative;
   grid-area: 1 / 2 / span 2;
   place-self: center;
   width: min(100%, clamp(215px, 26vw, 276px));
 }
 .e-portrait-drag {
   cursor: grab;
-  touch-action: none;
   user-select: none;
 }
 .e-portrait-drag[data-dragging='true'] {
@@ -373,6 +373,50 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+.e-portrait-hint {
+  display: none;
+}
+@media (min-width: 701px) and (hover: hover) and (pointer: fine) {
+  .e-portrait-hint {
+    --portrait-hint-label-offset: 7.5px;
+    position: absolute;
+    inset-block-start: calc(100% + 5px);
+    inset-inline-end: 0;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--e-muted);
+    font-size: 13px;
+    font-weight: 650;
+    pointer-events: none;
+    transition: opacity 160ms ease-out;
+  }
+  .e-portrait-hint-label {
+    translate: 0 var(--portrait-hint-label-offset);
+  }
+  .e-portrait-hint svg {
+    stroke: currentColor;
+    stroke-width: 1.25;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .e-portrait-slot[data-discovered='true'] .e-portrait-hint {
+    opacity: 0;
+  }
+}
+@media (min-width: 701px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .e-portrait-hint svg {
+    animation: e-portrait-hint-draw 420ms var(--e-ease) 180ms backwards;
+  }
+  @keyframes e-portrait-hint-draw {
+    from {
+      clip-path: inset(0 0 0 100%);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
 }
 .e-hero-portrait-photo {
   aspect-ratio: 11 / 12;
@@ -407,7 +451,8 @@
 }
 @media (max-width: 480px) {
   .e-portrait-slot {
-    display: none;
+    width: 128px;
+    margin-block-end: 18px;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -553,8 +598,15 @@
     radial-gradient(circle at 24px 9px, #a6acb5 0 1.5px, transparent 2px),
     #272e3b;
 }
-.e-project-preview-terminal img {
+.e-project-preview-screen {
+  position: relative;
+  overflow: hidden;
+}
+.e-project-preview-terminal .e-project-preview-screen {
   height: calc(100% - 18px);
+}
+.e-project-preview-terminal img {
+  height: 100%;
   object-fit: contain;
 }
 .e-project-preview-phone .e-project-frame {
@@ -564,9 +616,28 @@
   border-radius: clamp(14px, 2vw, 26px);
   background: #191b22;
 }
+.e-project-preview-phone .e-project-preview-screen,
 .e-project-preview-phone img {
   height: 100%;
   object-fit: cover;
+}
+.e-project-hover-clip {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  pointer-events: none;
+}
+.e-project-preview-terminal .e-project-hover-clip {
+  background: #000;
+  object-fit: contain;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .e-project-hover-clip[data-playing='true'] {
+    opacity: 1;
+  }
 }
 @media (hover: hover) and (pointer: fine) {
   :is(.e-project-preview-browser, .e-gallery-browser) :is(img, video) {
@@ -620,8 +691,12 @@
   gap: clamp(22px, 5vw, 80px);
   padding-block: clamp(24px, 5vw, 76px);
 }
-.e-project-row + .e-project-row {
+.e-project-list-item + .e-project-list-item {
   border-top: 1px solid color-mix(in srgb, var(--e-line) 44%, transparent);
+}
+.e-project-row:is(:hover, :focus-visible) .e-project-text-link {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 .e-project-row h2 {
   margin-block: 14px 11px;
@@ -1149,6 +1224,7 @@
   display: grid;
   justify-items: center;
   overflow: clip;
+  overflow-clip-margin: 24px;
   margin-block-start: clamp(24px, 5vw, 56px);
   font: 650 clamp(70px, 17vw, 200px)/0.94 var(--e-heading);
   letter-spacing: -0.04em;
@@ -1160,17 +1236,37 @@
   display: inline-block;
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .e-footer-print {
+    isolation: isolate;
+    color: var(--e-ink);
+    opacity: 0.32;
+  }
   .e-footer-letter {
     visibility: hidden;
   }
+  .e-footer-letter::before,
   .e-footer-letter::after {
     content: attr(data-letter);
     position: absolute;
     inset: 0;
     visibility: visible;
     font-family: 'Bricolage Wordmark', var(--e-heading);
-    font-weight: var(--letter-weight, 700);
-    transition: font-weight 120ms ease-out;
+    font-weight: 700;
+    pointer-events: none;
+  }
+  .e-footer-letter::before {
+    z-index: -1;
+    color: transparent;
+    -webkit-text-stroke: 2px var(--e-ink);
+    opacity: 0;
+    translate: 0 0;
+    transition:
+      translate 220ms var(--e-ease),
+      opacity 140ms ease-out;
+  }
+  .e-footer-print[data-print='true'] .e-footer-letter::before {
+    opacity: 1;
+    translate: var(--wordmark-x) var(--wordmark-y);
   }
 }
 

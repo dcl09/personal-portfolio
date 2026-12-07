@@ -48,6 +48,7 @@ export type Project = {
   stack: readonly Technology[]
   repository?: string
   demo?: string
+  hoverClip?: string
   clips?: readonly ProjectClip[]
 } & (
   | { cover: Screenshot; screenshots: readonly Screenshot[] }
@@ -68,6 +69,7 @@ export const projects: readonly Project[] = [
     ],
     stack: ['PHP', 'JavaScript', 'SQLite'],
     repository: 'https://github.com/dcl09/alloy',
+    hoverClip: '/images/projects/alloy-preview.mp4',
     cover: {
       src: '/images/projects/alloy-cover.webp',
       variantWidths: [480, 800, 1200],
@@ -107,6 +109,7 @@ export const projects: readonly Project[] = [
     ],
     stack: ['React Native', 'Expo', 'Firebase'],
     repository: 'https://github.com/dcl09/cents',
+    hoverClip: '/images/projects/cents-preview.mp4',
     cover: {
       src: '/images/projects/cents-product.webp',
       caption: 'Product details with prices compared across supermarkets',
@@ -156,6 +159,7 @@ export const projects: readonly Project[] = [
     ],
     stack: ['Java', 'Lanterna', 'Gradle'],
     repository: 'https://github.com/dcl09/ascent',
+    hoverClip: '/images/projects/ascent-preview.mp4',
     screenshots: [
       {
         src: '/images/projects/ascent-gameplay.webp',

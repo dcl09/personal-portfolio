@@ -1,26 +1,41 @@
+'use client'
+
 import Link from 'next/link'
+import { useProjectBrowsing } from './ProjectBrowsing'
 
 type NavigationProps = {
   href: string
   label: string
 } & (
-  | { direction: 'back' }
+  | { direction: 'back'; projectReturn?: boolean }
   | { direction: 'previous'; projectName: string }
   | { direction: 'next'; projectName: string }
 )
 
 export default function ProjectNavigationLink(props: NavigationProps) {
   const { direction } = props
+  const { browsing, returnLink } = useProjectBrowsing()
+  const projectReturn = direction === 'back' && props.projectReturn
+  const href = projectReturn ? returnLink.href : props.href
+  const label = projectReturn ? returnLink.label : props.label
   const directionClass =
     direction === 'next' ? 'e-next-project' : `e-navigation-${direction}`
 
   return (
     <Link
       className={`e-navigation-link ${directionClass}`}
-      href={props.href}
-      prefetch={props.href.startsWith('/#') ? false : undefined}
+      href={href}
+      prefetch={href.startsWith('/#') ? false : undefined}
+      onNavigate={(event) => {
+        if (projectReturn && browsing?.visit) {
+          event.preventDefault()
+          browsing.returnToOrigin()
+        } else if (direction !== 'back') {
+          browsing?.continueVisit(href)
+        }
+      }}
     >
-      <span>{props.label}</span>
+      <span>{label}</span>
       {direction !== 'back' && <strong>{props.projectName}</strong>}
       <svg
         data-arrow={direction === 'next' ? 'right' : 'left'}
