@@ -45,7 +45,7 @@
 }
 .experience-story-track[data-travel='true']
   :is(.experience-story-dot, .experience-story-progress) {
-  transition: transform 300ms cubic-bezier(0.22, 0.75, 0.25, 1);
+  transition: transform 620ms cubic-bezier(0.32, 0, 0.22, 1);
 }
 .experience-story-entry {
   position: relative;
@@ -158,11 +158,11 @@
 @media (prefers-reduced-motion: no-preference) {
   .experience-story-entry[data-reveal]
     :is(.experience-story-role, .experience-story-notes) {
-    animation: experience-copy-in 200ms var(--e-ease) backwards;
+    animation: experience-copy-in 480ms ease-out backwards;
   }
   .experience-story-entry[data-reveal]:has(.experience-story-role)
     .experience-story-notes {
-    animation-delay: 50ms;
+    animation-delay: 90ms;
   }
   @keyframes experience-copy-in {
     from {
