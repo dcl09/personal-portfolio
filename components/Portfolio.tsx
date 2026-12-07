@@ -146,6 +146,76 @@ function LoopingClip({
   )
 }
 
+function HoverClip({ src }: { src: string }) {
+  const videoRef = useRef<HTMLVideoElement>(null)
+
+  useEffect(() => {
+    const video = videoRef.current
+    const card = video?.closest('a')
+    if (!video || !card) return
+
+    const enabled = matchMedia(
+      '(any-hover: hover) and (any-pointer: fine) and (prefers-reduced-motion: no-preference)',
+    )
+    const listeners = new AbortController()
+    const options = { signal: listeners.signal }
+    let timer: ReturnType<typeof setTimeout>
+    let hovered = false
+
+    const stop = () => {
+      hovered = false
+      clearTimeout(timer)
+      delete video.dataset.playing
+      video.pause()
+    }
+
+    const start = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse' || !enabled.matches || document.hidden)
+        return
+
+      hovered = true
+      timer = setTimeout(() => {
+        // Defer assigning the source so the page requests no preview video on load
+        if (!video.getAttribute('src')) video.src = src
+        else if (video.readyState >= HTMLMediaElement.HAVE_METADATA)
+          video.currentTime = 0
+        void video.play().catch(() => undefined)
+      }, 120)
+    }
+
+    const showPlaying = () => {
+      if (hovered) video.dataset.playing = 'true'
+    }
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) stop()
+    })
+    observer.observe(video)
+    card.addEventListener('pointerenter', start, options)
+    card.addEventListener('pointerleave', stop, options)
+    video.addEventListener('playing', showPlaying, options)
+    document.addEventListener('visibilitychange', stop, options)
+    enabled.addEventListener('change', stop, options)
+    return () => {
+      listeners.abort()
+      observer.disconnect()
+      stop()
+    }
+  }, [src])
+
+  return (
+    <video
+      ref={videoRef}
+      className="e-project-hover-clip"
+      muted
+      loop
+      playsInline
+      preload="none"
+      aria-hidden="true"
+    />
+  )
+}
+
 export function ProjectPreview({
   project,
   first,
@@ -165,13 +235,18 @@ export function ProjectPreview({
   return (
     <div className={`e-project-preview e-project-preview-${project.preview}`}>
       <div className="e-project-frame">
-        <ScreenshotImage
-          screenshot={project.cover ?? project.screenshots[0]}
-          alt=""
-          sizes={sizes}
-          loading={first ? 'eager' : 'lazy'}
-          fetchPriority={first && !featured ? 'high' : undefined}
-        />
+        <div className="e-project-preview-screen">
+          <ScreenshotImage
+            screenshot={project.cover ?? project.screenshots[0]}
+            alt=""
+            sizes={sizes}
+            loading={first ? 'eager' : 'lazy'}
+            fetchPriority={first && !featured ? 'high' : undefined}
+          />
+          {project.hoverClip && (
+            <HoverClip src={withBasePath(project.hoverClip)} />
+          )}
+        </div>
       </div>
     </div>
   )

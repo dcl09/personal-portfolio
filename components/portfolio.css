@@ -553,8 +553,15 @@
     radial-gradient(circle at 24px 9px, #a6acb5 0 1.5px, transparent 2px),
     #272e3b;
 }
-.e-project-preview-terminal img {
+.e-project-preview-screen {
+  position: relative;
+  overflow: hidden;
+}
+.e-project-preview-terminal .e-project-preview-screen {
   height: calc(100% - 18px);
+}
+.e-project-preview-terminal img {
+  height: 100%;
   object-fit: contain;
 }
 .e-project-preview-phone .e-project-frame {
@@ -564,9 +571,28 @@
   border-radius: clamp(14px, 2vw, 26px);
   background: #191b22;
 }
+.e-project-preview-phone .e-project-preview-screen,
 .e-project-preview-phone img {
   height: 100%;
   object-fit: cover;
+}
+.e-project-hover-clip {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  pointer-events: none;
+}
+.e-project-preview-terminal .e-project-hover-clip {
+  background: #000;
+  object-fit: contain;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .e-project-hover-clip[data-playing='true'] {
+    opacity: 1;
+  }
 }
 @media (hover: hover) and (pointer: fine) {
   :is(.e-project-preview-browser, .e-gallery-browser) :is(img, video) {
