@@ -1,4 +1,0 @@
-interface:
-  display_name: "Add Portfolio Experience"
-  short_description: "Add a portfolio experience entry"
-  default_prompt: "Add an experience to my portfolio timeline."

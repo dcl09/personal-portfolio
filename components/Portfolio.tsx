@@ -7,6 +7,11 @@ import PortfolioLabel from './PortfolioLabel'
 import TechStack from './TechStack'
 import Icon from './PortfolioIcon'
 import PortfolioNavigation from './PortfolioNavigation'
+import {
+  ProjectBrowsingProvider,
+  ProjectCardLink,
+  projectIndexUrl,
+} from './ProjectBrowsing'
 import ProjectNavigationLink from './ProjectNavigationLink'
 import { CSSProperties, ReactNode, useEffect, useRef, useState } from 'react'
 import { withBasePath } from '@/lib/base-path'
@@ -14,7 +19,6 @@ import { Project, ProjectClip, Screenshot, projects } from '@/lib/content'
 import { contact, defaultTheme, themeColors, type Theme } from '@/lib/portfolio'
 import './portfolio.css'
 
-export const projectIndexUrl = '/projects'
 const themeKey = 'daniel-portfolio-theme'
 
 function useTheme() {
@@ -197,28 +201,30 @@ export function ProjectIndex() {
       <ProjectNavigationLink
         direction="back"
         href="/#projects"
-        label="Back to home"
+        label="Back to selected work"
       />
-      <h1 id="projects-title">Projects</h1>
+      <h1 id="projects-title">All projects</h1>
       <div className="e-project-editorial">
         {projects.map((project, index) => (
-          <article key={project.slug} className="e-project-row">
-            <div className="e-project-row-copy">
-              <div className="e-project-row-title">
-                <h2>{project.name}</h2>
-                <PortfolioLabel>{project.category}</PortfolioLabel>
+          <article key={project.slug} className="e-project-list-item">
+            <ProjectCardLink
+              className="e-project-row"
+              slug={project.slug}
+              origin="catalogue"
+            >
+              <div className="e-project-row-copy">
+                <div className="e-project-row-title">
+                  <h2>{project.name}</h2>
+                  <PortfolioLabel>{project.category}</PortfolioLabel>
+                </div>
+                <p>{project.summary}</p>
+                <span className="e-project-text-link">
+                  View project
+                  <Icon name="arrow" />
+                </span>
               </div>
-              <p>{project.summary}</p>
-              <Link
-                className="e-project-text-link"
-                href={`${projectIndexUrl}/${project.slug}`}
-                aria-label={`View ${project.name} project`}
-              >
-                View project
-                <Icon name="arrow" />
-              </Link>
-            </div>
-            <ProjectPreview project={project} first={index === 0} />
+              <ProjectPreview project={project} first={index === 0} />
+            </ProjectCardLink>
           </article>
         ))}
       </div>
@@ -300,6 +306,7 @@ export function CaseStudy({ project }: { project: Project }) {
         direction="back"
         href={projectIndexUrl}
         label="Back to projects"
+        projectReturn
       />
       <div className="e-case-title">
         <h1>{project.name}</h1>
@@ -324,7 +331,7 @@ export function CaseStudy({ project }: { project: Project }) {
               href={project.demo}
               prefetch={project.demo === '/' ? false : undefined}
             >
-              See demo
+              {project.demo === '/' ? 'View homepage' : 'See demo'}
               <Icon name="arrow" />
             </Link>
           )}
@@ -420,9 +427,11 @@ export default function Portfolio({ children }: { children: ReactNode }) {
         Skip to content
       </a>
       <PortfolioNavigation theme={theme} toggleTheme={toggleTheme} />
-      <main id="main-content" tabIndex={-1}>
-        {children}
-      </main>
+      <ProjectBrowsingProvider>
+        <main id="main-content" tabIndex={-1}>
+          {children}
+        </main>
+      </ProjectBrowsingProvider>
       <Contact onHome={onHome} />
     </div>
   )

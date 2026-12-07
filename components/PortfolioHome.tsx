@@ -4,7 +4,8 @@ import Link from 'next/link'
 import TimelineBlock01 from '@/components/ui/timeline-01'
 import { projects } from '@/lib/content'
 import DraggablePolaroid from './DraggablePolaroid'
-import { ProjectPreview, projectIndexUrl } from './Portfolio'
+import { ProjectPreview } from './Portfolio'
+import { ProjectCardLink, projectIndexUrl } from './ProjectBrowsing'
 import PortfolioLabel from './PortfolioLabel'
 import Icon from './PortfolioIcon'
 
@@ -86,9 +87,10 @@ function FeaturedProjects() {
       <div className="e-project-grid">
         {featured.map((project, index) => (
           <article className="e-project" key={project.slug}>
-            <Link
+            <ProjectCardLink
               className="e-project-link"
-              href={`${projectIndexUrl}/${project.slug}`}
+              slug={project.slug}
+              origin="selected"
             >
               <ProjectPreview project={project} first={index === 0} featured />
               <div className="e-project-caption">
@@ -101,7 +103,7 @@ function FeaturedProjects() {
                 </div>
                 <p>{project.summary}</p>
               </div>
-            </Link>
+            </ProjectCardLink>
           </article>
         ))}
       </div>

@@ -620,8 +620,12 @@
   gap: clamp(22px, 5vw, 80px);
   padding-block: clamp(24px, 5vw, 76px);
 }
-.e-project-row + .e-project-row {
+.e-project-list-item + .e-project-list-item {
   border-top: 1px solid color-mix(in srgb, var(--e-line) 44%, transparent);
+}
+.e-project-row:is(:hover, :focus-visible) .e-project-text-link {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 .e-project-row h2 {
   margin-block: 14px 11px;
