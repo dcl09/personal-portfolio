@@ -35,6 +35,7 @@ export type ProjectClip = {
   caption: string
   width: number
   height: number
+  deferAutoplay?: boolean
 }
 
 export type Project = {
@@ -113,36 +114,43 @@ export const projects: readonly Project[] = [
     cover: {
       src: '/images/projects/cents-product.webp',
       caption: 'Product details with prices compared across supermarkets',
-      width: 392,
-      height: 850,
+      width: 600,
+      height: 1221,
     },
     screenshots: [
       {
-        src: '/images/projects/cents-shopping-list.webp',
-        caption: 'Interactive checklist with items checked off',
-        width: 392,
-        height: 850,
+        src: '/images/projects/cents-home.webp',
+        caption: 'Home screen with grocery offers and products',
+        width: 600,
+        height: 1221,
       },
       {
         src: '/images/projects/cents-product.webp',
         caption: 'Product details with prices compared across supermarkets',
-        width: 392,
-        height: 850,
+        width: 600,
+        height: 1221,
       },
       {
-        src: '/images/projects/cents-home.webp',
-        caption: 'Home screen with grocery offers and products',
-        width: 392,
-        height: 850,
+        src: '/images/projects/cents-shopping-list.webp',
+        caption: 'Interactive checklist with items checked off',
+        width: 600,
+        height: 1221,
+      },
+      {
+        src: '/images/projects/cents-supermarkets.webp',
+        caption: 'Nearby supermarkets filtered by distance and opening status',
+        width: 600,
+        height: 1221,
       },
     ],
     clips: [
       {
         src: '/images/projects/cents-demo-30fps.mp4',
         poster: '/images/projects/cents-home.webp',
-        caption: 'Cents app demo',
+        caption: 'Cents shopping workflow',
         width: 392,
-        height: 850,
+        height: 800,
+        deferAutoplay: true,
       },
     ],
   },

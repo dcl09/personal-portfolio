@@ -453,7 +453,10 @@ export function CaseStudy({ project }: { project: Project }) {
         })}
         {project.clips?.map((clip, index) => (
           <figure key={clip.src}>
-            <LoopingClip clip={clip} deferAutoplay={index > 0} />
+            <LoopingClip
+              clip={clip}
+              deferAutoplay={index > 0 || clip.deferAutoplay === true}
+            />
             <figcaption>{clip.caption}</figcaption>
           </figure>
         ))}

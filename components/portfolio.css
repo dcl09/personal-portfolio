@@ -619,7 +619,6 @@
 .e-project-preview-phone .e-project-preview-screen,
 .e-project-preview-phone img {
   height: 100%;
-  object-fit: cover;
 }
 .e-project-hover-clip {
   position: absolute;
@@ -630,7 +629,9 @@
   opacity: 0;
   pointer-events: none;
 }
-.e-project-preview-terminal .e-project-hover-clip {
+.e-project-preview-phone img,
+:is(.e-project-preview-phone, .e-project-preview-terminal)
+  .e-project-hover-clip {
   background: #000;
   object-fit: contain;
 }
