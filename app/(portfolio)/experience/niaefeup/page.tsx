@@ -2,10 +2,12 @@ import type { Metadata } from 'next'
 import ProjectNavigationLink from '@/components/ProjectNavigationLink'
 import TechStack from '@/components/TechStack'
 import { niaefeup } from '@/lib/content'
+import { siteUrl } from '@/lib/site-url'
 
 export const metadata: Metadata = {
   title: 'NIAEFEUP projects',
   description: niaefeup.summary,
+  alternates: { canonical: siteUrl(`${niaefeup.link.href}/`) },
 }
 
 export default function NiaefeupPage() {

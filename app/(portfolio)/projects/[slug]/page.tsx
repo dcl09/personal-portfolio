@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation'
 import { CaseStudy } from '@/components/Portfolio'
 import { projects } from '@/lib/content'
+import { siteUrl } from '@/lib/site-url'
 
 export const dynamicParams = false
 
@@ -21,7 +22,11 @@ export async function generateMetadata({
   params,
 }: PageProps<'/projects/[slug]'>) {
   const project = await getProject(params)
-  return { title: project.name }
+  return {
+    title: project.name,
+    description: project.summary,
+    alternates: { canonical: siteUrl(`/projects/${project.slug}/`) },
+  }
 }
 
 export default async function ProjectPage({

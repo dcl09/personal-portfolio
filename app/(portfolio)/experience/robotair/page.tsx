@@ -2,10 +2,12 @@ import type { Metadata } from 'next'
 import ProjectNavigationLink from '@/components/ProjectNavigationLink'
 import TechStack from '@/components/TechStack'
 import { robotair } from '@/lib/content'
+import { siteUrl } from '@/lib/site-url'
 
 export const metadata: Metadata = {
   title: 'Robotair internship',
   description: robotair.summary,
+  alternates: { canonical: siteUrl(`${robotair.link.href}/`) },
 }
 
 const work = [
